@@ -1,46 +1,571 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SupportPilot Admin Dashboard</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>SupportPilot AI - Admin Dashboard</h1>
+{% block title %}Admin Dashboard | SupportPilot{% endblock %}
+{% block heading %}Admin Dashboard{% endblock %}
+{% block subtitle %}Monitor IT support tickets and AI-powered resolution performance.{% endblock %}
+
+{% block content %}
+
+<style>
+    .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.performance-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+    border-left: 4px solid #7c3aed;
+}
+
+.performance-card p {
+    color: #8490a3;
+    font-size: 13px;
+}
+
+.performance-card h2 {
+    font-size: 28px;
+    margin-top: 12px;
+}
+
+@media(max-width: 950px) {
+    .performance-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 500px) {
+    .performance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+        border-left: 4px solid #2563eb;
+    }
+
+    .stat-card:nth-child(2) {
+        border-left-color: #16a34a;
+    }
+
+    .stat-card:nth-child(3) {
+        border-left-color: #eab308;
+    }
+
+    .stat-card:nth-child(4) {
+        border-left-color: #dc2626;
+    }
+
+    .stat-card p {
+        color: #8490a3;
+        font-size: 13px;
+    }
+
+    .stat-card h2 {
+        font-size: 30px;
+        margin-top: 12px;
+    }
+
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .chart-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+        min-width: 0;
+    }
+
+    .chart-panel h3 {
+        font-size: 16px;
+        margin-bottom: 15px;
+    }
+
+    .chart-panel img {
+        width: 100%;
+        height: 270px;
+        object-fit: contain;
+    }
+
+    .tickets-panel {
+        background: white;
+        padding: 23px;
+        border-radius: 12px;
+        overflow-x: auto;
+    }
+
+    .ticket-tools {
+        display: flex;
+        gap: 12px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+    }
+
+    .ticket-tools input,
+    .ticket-tools select {
+        width: auto;
+        min-width: 170px;
+        margin: 0;
+    }
+
+    .table-empty {
+        text-align: center;
+        padding: 25px;
+        color: #8490a3;
+    }
+
+    .refresh-link {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .refresh-link:hover {
+        text-decoration: underline;
+    }
+
+    .recent-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .recent-panel {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .recent-count {
+        font-size: 30px;
+        font-weight: 700;
+        color: #2563eb;
+        margin: 12px 0 5px;
+    }
+
+    .recent-description {
+        color: #8490a3;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .recent-panel table {
+        min-width: 480px;
+    }
+
+    @media(max-width: 950px) {
+        .recent-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 950px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 500px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section id="overview">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2>Support Overview</h2>
+        <a href="/dashboard" class="refresh-link">↻ Refresh Dashboard</a>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Tickets</p>
+            <h2>{{ stats.total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Resolved Tickets</p>
+            <h2>{{ stats.resolved }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Tickets</p>
+            <h2>{{ stats.pending }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Escalated Tickets</p>
+            <h2>{{ stats.escalated }}</h2>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="rag-performance">
+
+    <h2 style="margin-bottom:18px;">RAG Performance Metrics</h2>
+
+    <div class="performance-grid">
+
+        <div class="performance-card">
+            <p>Retrieval Success Rate</p>
+            <h2>{{ stats.retrieval_success_rate }}%</h2>
+        </div>
+
+        <div class="performance-card">
+            <p>Ticket Resolution Rate</p>
+            <h2>{{ stats.resolution_rate }}%</h2>
+        </div>
+
+        <div class="performance-card">
+            <p>Average RAG Response Time</p>
+            <h2>
+                {% if stats.average_response_time < 1 %}
+                    {{ "%.2f"|format(stats.average_response_time * 1000) }} ms
+                {% else %}
+                    {{ "%.3f"|format(stats.average_response_time) }} sec
+                {% endif %}
+            </h2>
+        </div>
+
+
+    </div>
+
+</section>
+
+<section id="recent-tickets">
+
+    <h2 style="margin-bottom:18px;">Recent Ticket Activity</h2>
+
+    <div class="recent-grid">
+
+        <!-- Last 24 Hours -->
+        <div class="recent-panel">
+
+            <h3>Tickets in Last 24 Hours</h3>
+
+            <div class="recent-count">{{ recent_24|length }}</div>
+
+            <p class="recent-description">
+                Tickets created during the last 24 hours.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Subject</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created (IST)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ticket in recent_24 %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.subject }}</td>
+                        <td>{{ ticket.priority }}</td>
+                        <td>
+                            <span class="status {{ ticket.status }}">
+                                {{ ticket.status }}
+                            </span>
+                        </td>
+                        <td>{{ ticket.created_at_ist }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="table-empty">
+                            No tickets created in the last 24 hours.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- Last 48 Hours -->
+        <div class="recent-panel">
+
+            <h3>Tickets in Last 48 Hours</h3>
+
+            <div class="recent-count">{{ recent_48|length }}</div>
+
+            <p class="recent-description">
+                Tickets created during the last 48 hours.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Subject</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created (IST)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ticket in recent_48 %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.subject }}</td>
+                        <td>{{ ticket.priority }}</td>
+                        <td>
+                            <span class="status {{ ticket.status }}">
+                                {{ ticket.status }}
+                            </span>
+                        </td>
+                        <td>{{ ticket.created_at_ist }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="table-empty">
+                            No tickets created in the last 48 hours.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section id="analytics">
+
+    <h2 style="margin-bottom:18px;">Ticket Analytics</h2>
+
+    <div class="charts-grid">
+
+        <div class="chart-panel">
+            <h3>Tickets by Category</h3>
+            <img
+                src="{{ url_for('static', filename='charts/category.png') }}?v={{ stats.total }}"
+                alt="Tickets by category"
+            >
+        </div>
+
+        <div class="chart-panel">
+            <h3>Tickets by Priority</h3>
+            <img
+                src="{{ url_for('static', filename='charts/priority.png') }}?v={{ stats.total }}"
+                alt="Tickets by priority"
+            >
+        </div>
+
+        <div class="chart-panel">
+            <h3>Ticket Resolution Status</h3>
+            <img
+                src="{{ url_for('static', filename='charts/status.png') }}?v={{ stats.total }}"
+                alt="Ticket status"
+            >
+        </div>
+
+        <div class="chart-panel">
+            <h3>Tickets by Severity</h3>
+            <img
+                src="{{ url_for('static', filename='charts/severity.png') }}?v={{ stats.total }}"
+                alt="Ticket severity"
+            >
+        </div>
+
+    </div>
+
+</section>
+
+<section id="all-tickets" class="tickets-panel">
 
     <h2>All Support Tickets</h2>
 
-    <p>Total Tickets: {{ tickets|length }}</p>
+    <p style="color:#8490a3; font-size:13px; margin-top:7px;">
+        Search and filter tickets stored in the SupportPilot database.
+    </p>
 
-    <table border="1" cellpadding="10">
+    <div class="ticket-tools">
 
-        <tr>
-            <th>ID</th>
-            <th>Subject</th>
-            <th>Category</th>
-            <th>Type</th>
-            <th>Priority</th>
-            <th>Severity</th>
-            <th>Status</th>
-        </tr>
+        <input
+            type="text"
+            id="search"
+            placeholder="Search tickets..."
+        >
 
-        {% for ticket in tickets %}
-        <tr>
-            <td>{{ ticket[0] }}</td>
-            <td>{{ ticket[1] }}</td>
-            <td>{{ ticket[3] }}</td>
-            <td>{{ ticket[4] }}</td>
-            <td>{{ ticket[5] }}</td>
-            <td>{{ ticket[6] }}</td>
-            <td>{{ ticket[8] }}</td>
-        </tr>
-        {% endfor %}
+        <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Pending">Pending</option>
+            <option value="Escalated">Escalated</option>
+        </select>
+
+        <select id="priorityFilter">
+            <option value="">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+        </select>
+
+    </div>
+
+    <table id="ticketTable">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Priority</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket[0] }}</td>
+                <td>{{ ticket[1] }}</td>
+                <td>{{ ticket[3] }}</td>
+                <td>{{ ticket[4] }}</td>
+                <td>{{ ticket[5] }}</td>
+                <td>{{ ticket[6] }}</td>
+                <td>
+    <span class="status {{ ticket[8] }}">{{ ticket[8] }}</span>
+</td>
+
+<td>
+    {% if ticket[8] == "Pending" %}
+
+    <form action="/admin/update-status" method="POST"
+          style="display:inline;">
+        <input type="hidden" name="ticket_id" value="{{ ticket[0] }}">
+        <input type="hidden" name="status" value="Resolved">
+        <button type="submit" class="btn"
+                onclick="return confirm('Mark this ticket as Resolved?')">
+            Resolve
+        </button>
+    </form>
+
+    <form action="/admin/update-status" method="POST"
+          style="display:inline;">
+        <input type="hidden" name="ticket_id" value="{{ ticket[0] }}">
+        <input type="hidden" name="status" value="Escalated">
+        <button type="submit" class="btn btn-secondary"
+                onclick="return confirm('Escalate this ticket?')">
+            Escalate
+        </button>
+    </form>
+
+    {% else %}
+        —
+    {% endif %}
+</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="7" class="table-empty">
+                    No tickets available yet.
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
 
     </table>
 
-    <br>
+    <p id="noResults" style="display:none; text-align:center; padding:20px; color:#8490a3;">
+        No matching tickets found.
+    </p>
 
-    <a href="/">Submit New Ticket</a>
+</section>
 
-</body>
-</html>
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    const search = document.getElementById("search");
+    const statusFilter = document.getElementById("statusFilter");
+    const priorityFilter = document.getElementById("priorityFilter");
+
+    function filterTickets() {
+
+        const searchValue = search.value.toLowerCase();
+        const statusValue = statusFilter.value.toLowerCase();
+        const priorityValue = priorityFilter.value.toLowerCase();
+
+        const rows = document.querySelectorAll("#ticketTable tbody tr");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            if (row.cells.length < 7) return;
+
+            const text = row.innerText.toLowerCase();
+            const status = row.cells[6].innerText.trim().toLowerCase();
+            const priority = row.cells[4].innerText.trim().toLowerCase();
+
+            const matchesSearch = text.includes(searchValue);
+            const matchesStatus = !statusValue || status === statusValue;
+            const matchesPriority = !priorityValue || priority === priorityValue;
+
+            const visible = matchesSearch && matchesStatus && matchesPriority;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) visibleCount++;
+        });
+
+        document.getElementById("noResults").style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    search.addEventListener("input", filterTickets);
+    statusFilter.addEventListener("change", filterTickets);
+    priorityFilter.addEventListener("change", filterTickets);
+</script>
+
+{% endblock %}

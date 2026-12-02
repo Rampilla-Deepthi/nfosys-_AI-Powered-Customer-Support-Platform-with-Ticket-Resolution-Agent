@@ -1,25 +1,185 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SupportPilot AI</title>
-</head>
-<body>
 
-    <h1>SupportPilot AI</h1>
-    <h2>IT Support Ticket Submission</h2>
+{% extends "base.html" %}
 
-    <form action="/submit" method="POST">
+{% block title %}Create Ticket | SupportPilot{% endblock %}
+{% block heading %}How can we help you today?{% endblock %}
+{% block subtitle %}Submit your IT issue and let our AI support agent find a solution.{% endblock %}
+{% block content %}
 
-        <label>Ticket Subject:</label><br>
-        <input type="text" name="subject" required><br><br>
+<style>
+    .welcome {
+        background: linear-gradient(120deg, #1e3a63, #2563eb);
+        color: white;
+        padding: 30px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
 
-        <label>Describe Your Problem:</label><br>
-        <textarea name="body" rows="5" required></textarea><br><br>
+    .welcome h2 {
+        font-size: 23px;
+        margin-bottom: 10px;
+    }
 
-        <button type="submit">Submit Ticket</button>
+    .welcome p {
+        color: #dbeafe;
+        font-size: 14px;
+        line-height: 1.7;
+    }
 
-    </form>
+    .form-layout {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 22px;
+    }
 
-</body>
-</html>
+    .form-panel {
+        background: white;
+        padding: 28px;
+        border-radius: 13px;
+        box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+    }
+
+    .form-panel h2 {
+        margin-bottom: 8px;
+    }
+
+    .form-panel .description {
+        color: #8490a3;
+        font-size: 13px;
+        margin-bottom: 25px;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 150px;
+    }
+
+    .info-panel {
+        background: #fff;
+        border-radius: 13px;
+        padding: 23px;
+        height: fit-content;
+    }
+
+    .info-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .info-item:last-child {
+        border: none;
+    }
+
+    .info-item strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .info-item p {
+        color: #8490a3;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .form-note {
+        color: #8490a3;
+        font-size: 12px;
+        margin-top: 15px;
+    }
+
+    @media(max-width: 850px) {
+        .form-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="welcome">
+    <h2>Welcome to SupportPilot AI 👋</h2>
+    <p>
+        Facing a technical issue? Describe your problem below.
+        Our AI-powered support agent will analyze your ticket,
+        identify its priority and severity, and suggest a resolution.
+    </p>
+</div>
+
+<div class="form-layout">
+
+    <div class="form-panel">
+
+        <h2>Create a Support Ticket</h2>
+
+        <p class="description">
+            Provide the details of your IT issue to get started.
+        </p>
+
+        <form action="/submit" method="POST">
+
+            <label for="subject">Ticket Subject *</label>
+
+            <input
+                type="text"
+                id="subject"
+                name="subject"
+                placeholder="Example: Unable to connect to office Wi-Fi"
+                maxlength="150"
+                required
+            >
+
+            <label for="body">Describe Your Problem *</label>
+
+            <textarea
+                id="body"
+                name="body"
+                placeholder="Explain what happened, when it started, and any error messages you received..."
+                required
+            ></textarea>
+
+            <button type="submit" class="btn">
+                Submit Ticket →
+            </button>
+
+            <p class="form-note">
+                Your ticket will be analyzed automatically by SupportPilot AI.
+            </p>
+
+        </form>
+
+    </div>
+
+    <div class="info-panel">
+
+        <h3>What happens next?</h3>
+
+        <div class="info-item">
+            <strong>01. Ticket Submission</strong>
+            <p>Your issue is securely recorded in the support system.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>02. AI Analysis</strong>
+            <p>AI predicts the ticket category, type and priority.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>03. Severity Assessment</strong>
+            <p>The system evaluates the urgency of your issue.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>04. Solution Recommendation</strong>
+            <p>SupportPilot searches its knowledge base for a relevant solution.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>05. Resolution or Escalation</strong>
+            <p>Confirm whether the suggested solution worked or escalate to human support.</p>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

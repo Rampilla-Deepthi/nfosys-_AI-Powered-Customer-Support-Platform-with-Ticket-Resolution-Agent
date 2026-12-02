@@ -1,41 +1,620 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SupportPilot - Ticket Result</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>SupportPilot AI - Ticket Analysis</h1>
+{% block title %}AI Analysis | SupportPilot{% endblock %}
+{% block heading %}AI Ticket Analysis{% endblock %}
+{% block subtitle %}Your support ticket has been analyzed by SupportPilot AI.{% endblock %}
 
-    <h2>AI Analysis</h2>
+{% block content %}
 
-    <p><b>Ticket Category:</b> {{ category }}</p>
-    <p><b>Ticket Type:</b> {{ ticket_type }}</p>
-    <p><b>Priority:</b> {{ priority }}</p>
-    <p><b>Severity:</b> {{ severity }}</p>
+<style>
+    .success-banner {
+        background: #eafaf1;
+        border: 1px solid #bbf7d0;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        color: #166534;
+    }
 
-    <h2>Suggested Resolution</h2>
+    .success-banner h3 {
+        margin-bottom: 6px;
+    }
 
-    <pre>{{ response }}</pre>
+    .analysis-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 25px;
+    }
 
-    <hr>
+    .analysis-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+    }
 
-    <h2>Did this solution resolve your issue?</h2>
+    .analysis-card p {
+        color: #8490a3;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
 
-    <form action="/feedback" method="POST">
-        <input type="hidden" name="ticket_id" value="{{ ticket_id }}">
-        <input type="hidden" name="response" value="yes">
-        <button type="submit">Yes, Resolved</button>
+    .analysis-card h3 {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+    }
 
-    </form>
+    .resolution-box {
+        background: #fff;
+        border-radius: 13px;
+        padding: 25px;
+        margin-bottom: 22px;
+    }
 
-    <form action="/feedback" method="POST">
-        <input type="hidden" name="ticket_id" value="{{ ticket_id }}">
-        <input type="hidden" name="response" value="no">
-        <button type="submit">No, Escalate</button>
+    .resolution-box h2 {
+        margin-bottom: 15px;
+    }
 
-    </form>
+    .resolution-text {
+        background: #f7f9fc;
+        padding: 20px;
+        border-radius: 9px;
+        line-height: 1.8;
+        font-size: 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
 
-</body>
-</html>
+    .workflow-box {
+        background: white;
+        border-radius: 13px;
+        padding: 25px;
+        margin-bottom: 22px;
+    }
+
+    .workflow-box h2 {
+        margin-bottom: 8px;
+    }
+
+    .workflow-description {
+        color: #8490a3;
+        font-size: 14px;
+        margin-bottom: 22px;
+    }
+
+    .workflow-list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .workflow-step {
+        width: 90%;
+        max-width: 550px;
+        background: #f0f6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 16px;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    .workflow-step strong {
+        display: block;
+        color: #1e40af;
+        margin-bottom: 4px;
+    }
+
+    .workflow-step span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .workflow-arrow {
+        font-size: 24px;
+        color: #64748b;
+        padding: 5px;
+    }
+
+    .workflow-outcome {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        width: 90%;
+        max-width: 550px;
+    }
+
+    .outcome-card {
+        padding: 16px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .outcome-resolved {
+        background: #eafaf1;
+        color: #166534;
+    }
+
+    .outcome-escalated {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    /* RAG Knowledge Retrieval */
+
+    .source-card {
+        background: #f7f9fc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 14px;
+        line-height: 1.6;
+    }
+
+    .source-card h3 {
+        color: #1e40af;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .source-card p {
+        font-size: 14px;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .relevance-score {
+        display: inline-block;
+        background: #e0ecff;
+        color: #1e40af;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .no-source {
+        color: #b45309;
+        background: #fff7ed;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .feedback-box {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+    }
+
+    .feedback-box h2 {
+        margin-bottom: 8px;
+    }
+
+    .feedback-box p {
+        color: #8490a3;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .feedback-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .yes-btn {
+        background: #15803d;
+    }
+
+    .yes-btn:hover {
+        background: #166534;
+    }
+
+    .no-btn {
+        background: #dc2626;
+    }
+
+    .no-btn:hover {
+        background: #b91c1c;
+    }
+
+    @media(max-width: 850px) {
+        .analysis-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 500px) {
+        .analysis-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .workflow-outcome {
+            grid-template-columns: 1fr;
+        }
+
+        .workflow-step {
+            width: 100%;
+        }
+    }
+
+
+/* Horizontal RAG Pipeline Tracker */
+
+.rag-status-box {
+    background: white;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.rag-status-box h2 {
+    margin-bottom: 8px;
+}
+
+.rag-tracker {
+    display: flex;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.rag-stage {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    position: relative;
+}
+
+.rag-stage:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    height: 3px;
+    background: #dbe3ee;
+    width: calc(100% - 48px);
+    left: calc(50% + 24px);
+    top: 21px;
+}
+
+.rag-stage-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-weight: bold;
+    position: relative;
+    z-index: 1;
+}
+
+.rag-stage-dot.completed {
+    background: #dcfce7;
+    color: #166534;
+    border: 2px solid #86efac;
+}
+
+.rag-stage-dot.no-match {
+    background: #fef3c7;
+    color: #92400e;
+    border: 2px solid #fcd34d;
+}
+
+.rag-stage-dot.skipped {
+    background: #e2e8f0;
+    color: #475569;
+    border: 2px solid #cbd5e1;
+}
+
+.rag-stage strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.rag-stage p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.rag-status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.rag-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.rag-no-match {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.rag-skipped {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+@media(max-width: 650px) {
+    .rag-tracker {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .rag-stage {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        column-gap: 14px;
+        text-align: left;
+    }
+
+    .rag-stage-dot {
+        grid-row: 1 / 4;
+        margin: 0;
+    }
+
+    .rag-stage:not(:last-child)::after {
+        width: 3px;
+        height: 35px;
+        left: 21px;
+        top: 48px;
+    }
+}
+
+</style>
+
+
+<!-- Ticket Submission Confirmation -->
+
+<div class="success-banner">
+    <h3>✓ Ticket Submitted Successfully</h3>
+    <p>
+        Your ticket ID is #{{ ticket_id }}.
+        SupportPilot AI has completed its initial analysis.
+    </p>
+</div>
+
+
+<!-- AI Ticket Analysis -->
+
+<div class="analysis-grid">
+
+    <div class="analysis-card">
+        <p>Predicted Category</p>
+        <h3>{{ category }}</h3>
+    </div>
+
+    <div class="analysis-card">
+        <p>Ticket Type</p>
+        <h3>{{ ticket_type }}</h3>
+    </div>
+
+    <div class="analysis-card">
+        <p>Priority</p>
+        <h3>{{ priority }}</h3>
+    </div>
+
+    <div class="analysis-card">
+        <p>Severity</p>
+        <h3>{{ severity }}</h3>
+    </div>
+
+</div>
+
+
+
+<!-- RAG Pipeline Execution Status -->
+
+<div class="rag-status-box">
+
+    <h2>⚙ RAG Pipeline Execution Summary</h2>
+
+    <p class="workflow-description">
+        Track each stage of the AI-powered knowledge
+        retrieval and resolution process.
+    </p>
+
+    <div class="rag-tracker">
+
+        {% for stage in workflow_status %}
+
+            <div class="rag-stage">
+
+                <div class="rag-stage-dot
+                    {% if stage.status == 'Completed' %}
+                        completed
+                    {% elif stage.status == 'No Match' %}
+                        no-match
+                    {% else %}
+                        skipped
+                    {% endif %}">
+
+                    {% if stage.status == 'Completed' %}
+                        ✓
+                    {% elif stage.status == 'No Match' %}
+                        !
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+
+                <strong>{{ stage.name }}</strong>
+
+                <p>{{ stage.detail }}</p>
+
+                {% if stage.status == 'Completed' %}
+
+                    <span class="rag-status-badge rag-completed">
+                        COMPLETED
+                    </span>
+
+                {% elif stage.status == 'No Match' %}
+
+                    <span class="rag-status-badge rag-no-match">
+                        NO MATCH
+                    </span>
+
+                {% else %}
+
+                    <span class="rag-status-badge rag-skipped">
+                        SKIPPED
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- RAG Knowledge Retrieval -->
+
+<div class="workflow-box">
+
+    
+<h2>📚 Retrieved Knowledge Base Sources</h2>
+
+<p class="workflow-description">
+    Relevant enterprise knowledge-base documents retrieved
+    using TF-IDF and cosine similarity.
+</p>
+
+{% if retrieved_docs %}
+
+    {% for doc in retrieved_docs %}
+
+        <div class="source-card">
+
+            <h3>
+                Source {{ loop.index }}: {{ doc.title }}
+            </h3>
+
+            <p>
+                <strong>Document ID:</strong>
+                {{ doc.id }}
+            </p>
+
+            <p>
+                <strong>Document Title:</strong>
+                {{ doc.title }}
+            </p>
+
+            <span class="relevance-score">
+                <strong>Relevance Score:</strong>
+                {{ "%.2f"|format(doc.score) }}
+            </span>
+
+            <p><strong>Knowledge Base Category:</strong></p>
+
+            <p>{{ doc.category }}</p>
+
+            <p><strong>Knowledge Base Content:</strong></p>
+
+            <p>{{ doc.content }}</p>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="no-source">
+        No relevant knowledge-base documents were found.
+        Please contact human IT support.
+    </div>
+
+{% endif %}
+
+</div>
+
+
+<!-- AI Generated Resolution -->
+
+<div class="resolution-box">
+
+    <h2>✦ AI Suggested Resolution</h2>
+
+    <div class="resolution-text">{{ response }}</div>
+
+</div>
+
+
+
+
+<!-- User Feedback -->
+
+
+<!-- User Feedback -->
+
+<div class="feedback-box">
+
+    {% if retrieved_docs %}
+
+        <h2>Did this solution resolve your issue?</h2>
+
+        <p>
+            Please confirm whether the suggested solution fixed your problem.
+            If not, your ticket will be escalated to human IT support.
+        </p>
+
+        <div class="feedback-buttons">
+
+            <form action="/feedback" method="POST">
+                <input type="hidden" name="ticket_id" value="{{ ticket_id }}">
+                <input type="hidden" name="response" value="yes">
+
+                <button type="submit" class="btn yes-btn">
+                    ✓ Yes, Resolved
+                </button>
+            </form>
+
+            <form action="/feedback" method="POST">
+                <input type="hidden" name="ticket_id" value="{{ ticket_id }}">
+                <input type="hidden" name="response" value="no">
+
+                <button type="submit" class="btn no-btn">
+                    Escalate to Human Support →
+                </button>
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <h2>Human Support Required</h2>
+
+        <p>
+            No matching knowledge-base solution was found.
+            Please escalate this ticket to the human IT support team.
+        </p>
+
+        <form action="/feedback" method="POST">
+            <input type="hidden" name="ticket_id" value="{{ ticket_id }}">
+            <input type="hidden" name="response" value="no">
+
+            <button type="submit" class="btn no-btn">
+                Escalate to Human Support →
+            </button>
+        </form>
+
+    {% endif %}
+
+</div>
+
+
+{% endblock %}

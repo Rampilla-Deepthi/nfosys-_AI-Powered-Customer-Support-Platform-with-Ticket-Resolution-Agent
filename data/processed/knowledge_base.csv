@@ -1,10 +1,13 @@
 
-problem,solution
-server overheating,Check server cooling fans and room temperature. Contact the infrastructure team immediately.
-network connectivity issue,Check network cables and router connections. Restart the router if required.
-password reset,Open the password reset portal and follow the verification steps.
-software installation,Verify software permissions and install the approved application.
-system running slowly,Check CPU and memory usage. Close unnecessary applications and restart the system.
-email not working,Check internet connectivity and email server settings. Restart the email application.
-printer not working,Check printer power and connections. Verify printer drivers and clear pending print jobs.
-account locked,Verify employee identity and request account unlock from the IT administrator.
+id,title,category,content
+KB001,Server Overheating,Hardware Support,"Problem: server overheating. Troubleshooting Instructions: Check server cooling fans and room temperature. Contact the infrastructure team immediately."
+KB002,Network Connectivity Troubleshooting,Network Connectivity,"Problem: network connectivity issue. Troubleshooting Instructions: Check network cables and router connections. Restart the router if required."
+KB003,Password Reset Guide,Authentication,"Problem: password reset. Troubleshooting Instructions: Open the password reset portal and follow the verification steps."
+KB004,Software Installation Guide,Software Support,"Problem: software installation. Troubleshooting Instructions: Verify software permissions and install the approved application."
+KB005,System Performance Troubleshooting,Performance Support,"Problem: system running slowly. Troubleshooting Instructions: Check CPU and memory usage. Close unnecessary applications and restart the system."
+KB006,Email Troubleshooting Guide,Email Support,"Problem: email not working. Troubleshooting Instructions: Check internet connectivity and email server settings. Restart the email application."
+KB007,Printer Troubleshooting Guide,Hardware Support,"Problem: printer not working. Troubleshooting Instructions: 1. Check printer power and connections. 2. Verify printer drivers. 3. Clear pending print jobs."
+KB008,Account Unlock Guide,Account Management,"Problem: account locked. Troubleshooting Instructions: Verify employee identity and request account unlock from the IT administrator."
+KB009,VPN Troubleshooting Guide,Network Connectivity,"Problem keywords: VPN connection failure, virtual private network, remote access, VPN not connecting, unable to connect VPN, VPN login, VPN authentication, VPN timeout. Troubleshooting Instructions: 1. Check whether the internet connection is working. 2. Disconnect and reconnect to the VPN. 3. Verify VPN username and password. 4. Restart the VPN application. 5. Contact IT support if the VPN connection still fails."
+KB010,WiFi Troubleshooting Guide,Network Connectivity,"Problem keywords: WiFi connectivity issue, wireless network, Wi-Fi, wifi not connecting, wireless connection, unable to connect to wifi. Troubleshooting Instructions: 1. Check whether Wi-Fi is enabled. 2. Verify that the correct wireless network is selected. 3. Restart the Wi-Fi router if required. 4. Disconnect and reconnect to the wireless network."
+KB011,Internet Connectivity Troubleshooting,Network Connectivity,"Problem keywords: internet connection issue, no internet, internet not working, unable to access internet, network connection failure. Troubleshooting Instructions: 1. Check network cables and router connections. 2. Restart the router if required. 3. Verify that the device is connected to the correct network. 4. Contact IT support if the connection remains unavailable."

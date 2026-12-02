@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SupportPilot AI{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #243047;
+        }
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #17243b;
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .tagline {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 40px;
+        }
+
+        .nav-heading {
+            color: #8190a8;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #cbd5e1;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #304565;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 32px 38px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+        }
+
+        .topbar p {
+            color: #8490a3;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .user-label {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 9px;
+            color: #52627a;
+            font-size: 13px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 13px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(20, 40, 70, 0.04);
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e8eef8;
+            color: #304565;
+        }
+
+        .btn-secondary:hover {
+            background: #dbe5f3;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            outline: none;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #40516b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f7f9fc;
+            color: #64748b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .Resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .Pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .Escalated {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .footer {
+            color: #94a3b8;
+            text-align: center;
+            padding: 25px;
+            font-size: 12px;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 520px) {
+            .sidebar {
+                width: 65px;
+                padding: 15px 6px;
+            }
+
+            .logo {
+                font-size: 11px;
+                writing-mode: vertical-rl;
+                margin: 10px auto 25px;
+            }
+
+            .tagline, .nav-heading {
+                display: none;
+            }
+
+            .sidebar a {
+                font-size: 10px;
+                padding: 12px 3px;
+                text-align: center;
+            }
+
+            .main {
+                margin-left: 65px;
+                padding: 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">Support<span>Pilot</span></div>
+        <p class="tagline">AI-Powered IT Support</p>
+
+        <p class="nav-heading">Workspace</p>
+
+        <a href="/dashboard"
+           class="{% if active_page == 'dashboard' %}active{% endif %}">
+            ▦ &nbsp; Overview
+        </a>
+
+        <a href="/dashboard#all-tickets">
+            ▤ &nbsp; All Tickets
+        </a>
+
+        <a href="/">
+            ＋ &nbsp; Create Ticket
+        </a>
+
+        <p class="nav-heading">System</p>
+
+        <a href="/dashboard#analytics">
+            ◈ &nbsp; Analytics
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>{% block heading %}SupportPilot AI{% endblock %}</h1>
+                <p>{% block subtitle %}Intelligent IT Support Management{% endblock %}</p>
+            </div>
+
+            <div class="user-label">● Support System</div>
+        </div>
+
+        {% block content %}{% endblock %}
+
+        <div class="footer">
+            SupportPilot AI | Intelligent IT Support Management
+        </div>
+
+    </main>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

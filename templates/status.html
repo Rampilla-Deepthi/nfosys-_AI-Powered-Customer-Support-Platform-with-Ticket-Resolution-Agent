@@ -1,54 +1,161 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SupportPilot Admin Dashboard</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>SupportPilot AI</h1>
+{% block title %}Ticket Confirmation | SupportPilot{% endblock %}
+{% block heading %}Ticket Update{% endblock %}
+{% block subtitle %}Your support request has been updated successfully.{% endblock %}
 
-    <h2>Ticket Confirmation</h2>
+{% block content %}
 
-    <h3>Final Ticket Status: {{ status }}</h3>
+<style>
+    .confirmation {
+        background: white;
+        padding: 35px;
+        border-radius: 14px;
+        text-align: center;
+        margin-bottom: 25px;
+        box-shadow: 0 3px 15px rgba(20,40,70,0.04);
+    }
+
+    .confirmation-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 18px;
+        font-size: 30px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .confirmation-icon.escalated {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .confirmation h2 {
+        margin-bottom: 10px;
+    }
+
+    .confirmation p {
+        color: #8490a3;
+        margin-bottom: 20px;
+    }
+
+    .ticket-summary {
+        background: #f7f9fc;
+        padding: 15px;
+        border-radius: 9px;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+
+    .ticket-summary strong {
+        color: #263b5c;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .tickets-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        overflow-x: auto;
+    }
+
+    .tickets-panel h2 {
+        margin-bottom: 20px;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 20px;
+        color: #8490a3;
+    }
+</style>
+
+<div class="confirmation">
+
+    {% if status == "Resolved" %}
+        <div class="confirmation-icon">✓</div>
+        <h2>Issue Resolved!</h2>
+    {% else %}
+        <div class="confirmation-icon escalated">!</div>
+        <h2>Ticket Escalated</h2>
+    {% endif %}
 
     <p>{{ message }}</p>
 
-    <hr>
+    <div class="ticket-summary">
+        Final Ticket Status:
+        <strong>{{ status }}</strong>
+    </div>
 
-    <h2>Admin Dashboard - All Tickets</h2>
+    <div class="action-buttons">
 
-    <h3>Total Tickets: {{ tickets|length }}</h3>
+        <a href="/" class="btn">＋ Create New Ticket</a>
 
-    <table border="1" cellpadding="10">
+        <a href="/dashboard" class="btn btn-secondary">
+            View Admin Dashboard
+        </a>
 
-        <tr>
-            <th>ID</th>
-            <th>Subject</th>
-            <th>Category</th>
-            <th>Type</th>
-            <th>Priority</th>
-            <th>Severity</th>
-            <th>Status</th>
-        </tr>
+    </div>
 
-        {% for ticket in tickets %}
-        <tr>
-            <td>{{ ticket[0] }}</td>
-            <td>{{ ticket[1] }}</td>
-            <td>{{ ticket[3] }}</td>
-            <td>{{ ticket[4] }}</td>
-            <td>{{ ticket[5] }}</td>
-            <td>{{ ticket[6] }}</td>
-            <td>{{ ticket[8] }}</td>
-        </tr>
-        {% endfor %}
+</div>
+
+<div class="tickets-panel">
+
+    <h2>Recent Support Tickets</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Priority</th>
+                <th>Severity</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket[0] }}</td>
+                <td>{{ ticket[1] }}</td>
+                <td>{{ ticket[3] }}</td>
+                <td>{{ ticket[4] }}</td>
+                <td>{{ ticket[5] }}</td>
+                <td>{{ ticket[6] }}</td>
+                <td>
+                    <span class="status {{ ticket[8] }}">
+                        {{ ticket[8] }}
+                    </span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="empty">
+                    No tickets found.
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
 
     </table>
 
-    <br>
+</div>
 
-    <a href="/">Submit Another Ticket</a>
-
-</body>
-</html>
+{% endblock %}
